@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FieldEvents.Domain/FieldEvents.Domain.csproj" />
+  </Folder>
+</Solution>

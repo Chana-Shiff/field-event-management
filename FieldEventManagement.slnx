@@ -7,4 +7,7 @@
     <Project Path="src/FieldEvents.Domain/FieldEvents.Domain.csproj" />
     <Project Path="src/FieldEvents.Infrastructure/FieldEvents.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FieldEvents.Tests/FieldEvents.Tests.csproj" />
+  </Folder>
 </Solution>

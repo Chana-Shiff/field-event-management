@@ -1,0 +1,10 @@
+.git
+.env
+certs/
+build-logs/
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+**/data/

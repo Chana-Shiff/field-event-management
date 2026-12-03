@@ -3,5 +3,6 @@
     <Project Path="src/FieldEvents.Application/FieldEvents.Application.csproj" />
     <Project Path="src/FieldEvents.Contracts/FieldEvents.Contracts.csproj" />
     <Project Path="src/FieldEvents.Domain/FieldEvents.Domain.csproj" />
+    <Project Path="src/FieldEvents.Infrastructure/FieldEvents.Infrastructure.csproj" />
   </Folder>
 </Solution>

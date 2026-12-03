@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/FieldEvents.Agent/FieldEvents.Agent.csproj" />
     <Project Path="src/FieldEvents.Api/FieldEvents.Api.csproj" />
     <Project Path="src/FieldEvents.Application/FieldEvents.Application.csproj" />
     <Project Path="src/FieldEvents.Contracts/FieldEvents.Contracts.csproj" />

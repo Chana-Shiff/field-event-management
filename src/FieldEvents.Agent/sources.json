@@ -1,0 +1,18 @@
+{
+  "Sources": [
+    {
+      "sourceId": "sensor-01",
+      "name": "Demo sensor",
+      "adapterType": "HttpWebhook",
+      "secretRef": "SourceSecrets:sensor01",
+      "active": true
+    },
+    {
+      "sourceId": "legacy-01",
+      "name": "Legacy system (stub)",
+      "adapterType": "FilePolling",
+      "secretRef": "SourceSecrets:legacy01",
+      "active": false
+    }
+  ]
+}

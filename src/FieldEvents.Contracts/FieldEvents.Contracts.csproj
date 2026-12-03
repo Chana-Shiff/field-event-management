@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shared Agent <-> Api contract. A breaking change breaks compilation, not production. -->
+</Project>

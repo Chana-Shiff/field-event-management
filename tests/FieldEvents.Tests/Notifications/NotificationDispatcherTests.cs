@@ -22,8 +22,8 @@ public class NotificationDispatcherTests
 
         await CreateDispatcher().DispatchAsync(new([userId], false), Message, CancellationToken.None);
 
-        Assert.Equal([NotificationGroups.User(userId)], _recorder.Groups);
-        Assert.Equal([userId], _recorder.Pushed);
+        Assert.Equal(NotificationGroups.User(userId), Assert.Single(_recorder.Groups));
+        Assert.Equal(userId, Assert.Single(_recorder.Pushed));
     }
 
     [Fact]
@@ -47,8 +47,8 @@ public class NotificationDispatcherTests
 
         await CreateDispatcher(online, offline).DispatchAsync(new([], true), Message, CancellationToken.None);
 
-        Assert.Equal([NotificationGroups.Dispatchers], _recorder.Groups);
-        Assert.Equal([offline.Id], _recorder.Pushed);
+        Assert.Equal(NotificationGroups.Dispatchers, Assert.Single(_recorder.Groups));
+        Assert.Equal(offline.Id, Assert.Single(_recorder.Pushed));
     }
 
     [Fact]

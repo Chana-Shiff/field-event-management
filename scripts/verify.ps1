@@ -21,6 +21,8 @@ function Invoke-Step($name, $command, $directory = '.') {
     $script:summary += "{0,-16} {1}" -f $name, $(if ($code -eq 0) { 'OK' } else { "FAILED ($code)" })
 }
 
+Invoke-Step 'git-log'        'git log --oneline'
+Invoke-Step 'git-status'     'git status --short'
 Invoke-Step 'dotnet-sdks'    'dotnet --list-sdks'
 Invoke-Step 'node'           'node -v'
 Invoke-Step 'dotnet-build'   'dotnet build FieldEventManagement.slnx'
@@ -32,7 +34,7 @@ if ($Docker) {
     Invoke-Step 'docker-build' 'docker compose --env-file .env.example build'
 }
 
-$summary | Tee-Object -Variable lines | Write-Host
+$summary | ForEach-Object { Write-Host $_ }
 Add-Content -Encoding utf8 $log "`r`n===== SUMMARY"
-$lines | Add-Content -Encoding utf8 $log
+Add-Content -Encoding utf8 $log $summary
 Write-Host "Full log: $log"

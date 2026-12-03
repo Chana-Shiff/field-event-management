@@ -38,6 +38,7 @@ dist/
 src/FieldEvents.Api/wwwroot/
 
 # Logs, tooling, OS
+_setup/
 build-logs/
 *.log
 .idea/

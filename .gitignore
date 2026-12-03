@@ -1,0 +1,50 @@
+# Secrets, keys and certificates - never commit (history keeps them forever)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cer
+*.csr
+*.srl
+*.pfx
+*.p12
+certs/
+secrets/
+appsettings.Local.json
+secrets.json
+
+# Local databases (Agent outbox)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+data/
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+src/FieldEvents.Api/wwwroot/
+
+# Logs, tooling, OS
+build-logs/
+*.log
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Draft documents stay outside the repository
+*.docx
+drafts/

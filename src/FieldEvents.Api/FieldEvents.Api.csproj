@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>fieldevents-api</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FieldEvents.Application\FieldEvents.Application.csproj" />
+    <ProjectReference Include="..\FieldEvents.Infrastructure\FieldEvents.Infrastructure.csproj" />
+    <ProjectReference Include="..\FieldEvents.Contracts\FieldEvents.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.*" />
+  </ItemGroup>
+</Project>

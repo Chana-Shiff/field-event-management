@@ -10,3 +10,6 @@ public sealed class InvalidTransitionException(EventStatus from, EventTrigger tr
 
 /// <summary>The transition exists, but this actor may not perform it.</summary>
 public sealed class ForbiddenTransitionException(string reason) : Exception(reason);
+
+/// <summary>The input of a domain operation is missing or not acceptable.</summary>
+public sealed class DomainValidationException(string reason) : Exception(reason);

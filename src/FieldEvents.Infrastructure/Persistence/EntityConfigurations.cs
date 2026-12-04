@@ -48,7 +48,7 @@ internal sealed class EventStatusHistoryConfiguration : IEntityTypeConfiguration
     public void Configure(EntityTypeBuilder<EventStatusHistory> b)
     {
         b.HasKey(x => x.Id);
-        b.Property(x => x.Note).HasMaxLength(500);
+        b.Property(x => x.Note).HasMaxLength(EventStatusHistory.MaxNoteLength);
         b.HasIndex(x => new { x.EventId, x.OccurredAt });
         b.HasOne<User>().WithMany().HasForeignKey(x => x.ActorUserId).OnDelete(DeleteBehavior.Restrict);
     }

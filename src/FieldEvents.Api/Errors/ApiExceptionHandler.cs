@@ -13,6 +13,7 @@ public sealed class ApiExceptionHandler : IExceptionHandler
         {
             NotImplementedException => (StatusCodes.Status501NotImplemented, "Not implemented yet (skeleton)."),
             NotFoundException => (StatusCodes.Status404NotFound, "Not found."),
+            DomainValidationException => (StatusCodes.Status400BadRequest, "The request is not valid."),
             ForbiddenTransitionException => (StatusCodes.Status403Forbidden, "This user may not perform the action."),
             InvalidTransitionException => (StatusCodes.Status409Conflict, "The transition is not allowed."),
             ConcurrencyConflictException => (StatusCodes.Status409Conflict, "The event was changed. Reload and retry."),

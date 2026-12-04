@@ -3,6 +3,12 @@ namespace FieldEvents.Domain.Events;
 /// <summary>Append-only record. Created only by the <see cref="Event"/> aggregate.</summary>
 public sealed class EventStatusHistory
 {
+    /// <summary>Column size of <see cref="Note"/>.</summary>
+    public const int MaxNoteLength = 500;
+
+    /// <summary>Limit on caller text; the rest of the column is left for the generated Reassign prefix.</summary>
+    public const int MaxUserNoteLength = 400;
+
     private EventStatusHistory() { }
 
     internal EventStatusHistory(Guid eventId, EventStatus? fromStatus, EventStatus toStatus, EventTrigger trigger,

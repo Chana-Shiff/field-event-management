@@ -4,13 +4,13 @@
 
 ## סטטוס
 
-זהו **שלד** המערכת. ה-Flow מקצה לקצה וה-State Machine עדיין אינם ממומשים: פעולות עסקיות מחזירות `501 Not Implemented`.
+ה-State Machine ממומש ב-Domain עם Unit Tests. ה-Flow מקצה לקצה עדיין אינו ממומש: פעולות עסקיות ב-API מחזירות `501 Not Implemented`.
 
 | רכיב | מצב |
 |---|---|
 | שכבות, חוזים, interfaces, מודל EF Core | קיים |
 | ניתוב התראות (`NotificationDispatcher`), Presence, אימות JWT ו-Agent API Key | קיים |
-| State Machine | טרם מומש |
+| State Machine (מעברים, הרשאות, היסטוריה, `ChangePriority`) | ממומש ב-Domain; טרם מחובר ל-API |
 | קליטה ב-Agent, HMAC, Outbox, שמירה ב-DB | stubs |
 | התחברות ומסך סדרן | stubs |
 | `MqttAdapter`, `FilePollingAdapter`, `WebPushNotifier`, `ClaimRequest` | stubs מתועדים |
@@ -33,6 +33,23 @@ scripts/                      תעודות מקומיות ובדיקת build
 ```
 
 כלל התלויות: `Api → Infrastructure → Application → Domain`.
+
+## State Machine
+
+הכללים נמצאים במקום אחד: [`EventTransitions`](src/FieldEvents.Domain/Events/EventTransitions.cs). צירוף של מצב ו-trigger שאינו בטבלה חסום. (D = סדרן, T = הטכנאי המוקצה)
+
+| ממצב | Trigger | למצב | מבצע |
+|---|---|---|---|
+| New | Assign, ApproveClaim | Assigned | D |
+| Assigned, InProgress, OnHold | Reassign | Assigned | D |
+| Assigned | Start | InProgress | T |
+| InProgress | Hold | OnHold | T |
+| OnHold | Resume | InProgress | T |
+| InProgress | Complete | Closed | T |
+| כל מצב שאינו סופי | Close | Closed | D |
+| כל מצב שאינו סופי | Cancel | Cancelled | D |
+
+`Closed` ו-`Cancelled` סופיים. כל שינוי מוסיף רשומת היסטוריה (זמן ומשתמש) באותה פעולה.
 
 ## הרצה עם Docker (מומלץ)
 

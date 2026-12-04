@@ -55,6 +55,8 @@ scripts/                      תעודות מקומיות ובדיקת build
 
 דרוש: Docker Desktop.
 
+> **ההרצה הראשונה עשויה להימשך זמן רב.** Docker מוריד images גדולים (‎.NET SDK, ‏ASP.NET, ‏SQL Server, ‏Node), בהיקף של כמה ג'יגה-בייטים. ההרצות הבאות משתמשות במה שכבר ירד. כשהחיבור איטי או שאין Docker, אפשר להשתמש ב[הרצה המקומית](#הרצה-מקומית-בלי-docker).
+
 ```powershell
 copy .env.example .env
 docker compose up --build

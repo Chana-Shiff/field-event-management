@@ -26,7 +26,7 @@ export const isLate = (event: EventSummary) =>
 
 /**
  * Newest first by the time the event happened (ADR-04): delivery order is not guaranteed.
- * Sorting here is enough while the API returns the whole list; paging would move it to the query.
+ * The API returns this order too; sorting here keeps the screen independent of it.
  */
 export const byOccurredAtDescending = (a: EventSummary, b: EventSummary) =>
   Date.parse(b.occurredAt) - Date.parse(a.occurredAt) || Date.parse(b.receivedAt) - Date.parse(a.receivedAt);

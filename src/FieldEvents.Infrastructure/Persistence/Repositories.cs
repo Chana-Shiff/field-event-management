@@ -23,7 +23,10 @@ internal sealed class EventRepository(AppDbContext db) : IEventRepository
             query = query.Where(e => e.AssignedTechnicianId == assignedTechnicianId);
         }
 
-        return await query.OrderByDescending(e => e.ReceivedAt).ToListAsync(ct);
+        // By the time the event happened (ADR-04): delivery order is not guaranteed.
+        // No index serves this order; the whole list is returned, so add one together with paging.
+        return await query.OrderByDescending(e => e.OccurredAt).ThenByDescending(e => e.ReceivedAt)
+            .ToListAsync(ct);
     }
 
     public async Task<IReadOnlyList<Event>> ListByStatusAsync(EventStatus status, CancellationToken ct) =>

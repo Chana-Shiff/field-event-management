@@ -156,6 +156,18 @@ async function check() {
   report((await titled(token, noKeyTitle)).length === 1, 'a repeat without externalId creates no second event');
   report((await titled(token, caseTitle)).length === 2, 'external ids differing only in case stay separate');
 
+  // Order: an event that happened earlier but arrives later is listed after the newer one (ADR-04).
+  const newerTitle = `E2E ${run} order newer`;
+  const olderTitle = `E2E ${run} order older`;
+  await send(event(newerTitle, { externalId: `${run}-newer` }));
+  await until(async () => (await titled(token, newerTitle)).length === 1, 30_000);
+  const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
+  await send(event(olderTitle, { externalId: `${run}-older`, occurredAt: hourAgo }));
+  await until(async () => (await titled(token, olderTitle)).length === 1, 30_000);
+  const order = (await titled(token, `E2E ${run} order`)).map((e) => e.title);
+  report(order.join('|') === `${newerTitle}|${olderTitle}`, 'the list is ordered by the time the event happened',
+    order.join(' | '));
+
   // Authentication and validation at the Agent.
   const rejected = event(`E2E ${run} rejected`, { externalId: `${run}-rejected` });
   report((await send(rejected, { secret: 'wrong-secret' })) === 401, 'wrong signature -> 401');

@@ -82,7 +82,9 @@ function inline(tokens, st) {
       case 'codespan': runs.push(codeRun(t.text, st)); break;
       case 'link': runs.push(...inline(t.tokens, st)); break;
       case 'br': runs.push(new TextRun({ break: 1 })); break;
-      case 'text': case 'escape': case 'html':
+      case 'html': if (/^<br\s*\/?>$/i.test(t.text.trim())) { runs.push(new TextRun({ break: 1 })); break; }
+      // falls through
+      case 'text': case 'escape':
         if (t.tokens) runs.push(...inline(t.tokens, st)); else runs.push(...textRuns(t.text, st)); break;
       default: if (t.text) runs.push(...textRuns(t.text, st));
     }
@@ -98,7 +100,7 @@ function plain(tokens) { return (tokens || []).map((t) => t.tokens ? plain(t.tok
 function table(t) {
   const n = t.header.length;
   const len = Array(n).fill(4);
-  for (const row of [t.header, ...t.rows]) row.forEach((c, i) => { len[i] = Math.max(len[i], Math.min(plain(c.tokens).length, 70)); });
+  for (const row of [t.header, ...t.rows]) row.forEach((c, i) => { len[i] = Math.max(len[i], Math.min(plain(c.tokens).length, 160)); });
   const tot = len.reduce((a, b) => a + Math.sqrt(b), 0);
   let widths = len.map((l) => Math.max(900, Math.round(CONTENT_W * Math.sqrt(l) / tot)));
   const scale = CONTENT_W / widths.reduce((a, b) => a + b, 0);

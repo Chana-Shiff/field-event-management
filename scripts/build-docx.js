@@ -1,5 +1,6 @@
 // Builds docs/architecture.docx from docs/architecture.md (right-to-left, Mermaid as PNG).
-// Needs: npm packages docx and marked, and diagrams rendered first with mermaid-cli (mmdc) into <dia>/d0.png, d1.png ... in document order.
+// Needs: npm packages docx and marked. Diagrams first: each ```mermaid block k saved as <dia>/dk.mmd and rendered with
+// mermaid-cli to <dia>/dk.png. The build fails if a .mmd differs from the block at that position.
 // Usage: node scripts/build-docx.js docs/architecture.md docs/architecture.docx <dia>
 // Markdown -> DOCX, right-to-left, with Mermaid diagrams as PNG.
 const fs = require('fs');
@@ -19,6 +20,7 @@ const TBL = 19;
 // --- bidi: split text into Hebrew (rtl) and Latin (ltr) runs ---------------
 const isH = (c) => /[֐-׿]/.test(c);
 const isL = (c) => /[A-Za-z0-9À-ɏ]/.test(c);
+const isSep = (c) => c === '\u00B7'; // list separator: always follows the paragraph (RTL)
 function bidiSplit(text) {
   const cls = [...text].map((c) => (isH(c) ? 'H' : isL(c) ? 'L' : 'N'));
   const chars = [...text];
@@ -27,7 +29,7 @@ function bidiSplit(text) {
     if (cls[i] !== 'N') continue;
     let j = i; while (j < cls.length && cls[j] === 'N') j++;
     const prev = i > 0 ? cls[i - 1] : null, next = j < cls.length ? cls[j] : null;
-    const v = prev === 'L' && next === 'L' ? 'L' : 'H';
+    const v = prev === 'L' && next === 'L' && !chars.slice(i, j).some(isSep) ? 'L' : 'H';
     for (let k = i; k < j; k++) cls[k] = v;
     // a dot or slash glued to the start of a Latin word (".NET") belongs to it
     if (next === 'L' && v === 'H') for (let k = j - 1; k >= i && /[.#@$\/~_]/.test(chars[k]); k--) cls[k] = 'L';
@@ -134,6 +136,9 @@ for (const t of marked.lexer(fs.readFileSync(SRC, 'utf8'))) {
     case 'table': out.push(table(t)); out.push(para([], { spacing: { after: 60 } })); break;
     case 'code':
       if (t.lang === 'mermaid') {
+        const src = path.join(DIA, `d${dia}.mmd`);
+        if (!fs.existsSync(src) || fs.readFileSync(src, 'utf8').trim() !== t.text.trim())
+          throw new Error(`diagram ${dia} is stale: render ${src} again from the document`);
         const f = path.join(DIA, `d${dia++}.png`);
         const { w, h } = sizeOf(f);
         const maxW = 540, maxH = 360;

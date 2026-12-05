@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddSingleton<IPresenceTracker, InMemoryPresenceTracker>();
         services.AddScoped<IPushNotifier, WebPushNotifier>();
         services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddSingleton<IPasswordService, PasswordService>();
         return services;
     }
 }

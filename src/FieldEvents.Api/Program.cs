@@ -6,6 +6,7 @@ using FieldEvents.Application;
 using FieldEvents.Application.Notifications;
 using FieldEvents.Infrastructure;
 using FieldEvents.Infrastructure.Notifications;
+using FieldEvents.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +23,12 @@ builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
+
+// Automatic migrations and demo users in Development only; in production this is a deploy step (ADR-08).
+if (app.Environment.IsDevelopment())
+{
+    await app.Services.InitializeDevelopmentDatabaseAsync();
+}
 
 app.UseExceptionHandler();
 app.UseHsts();

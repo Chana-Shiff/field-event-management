@@ -48,4 +48,5 @@ Thumbs.db
 
 # Draft documents stay outside the repository
 *.docx
+!docs/architecture.docx
 drafts/

@@ -1,4 +1,6 @@
-# Field Event Management System – מסמך ארכיטקטורה
+# מסמך ארכיטקטורה
+
+**Field Event Management System** · מערכת לניהול אירועי שטח
 
 > המסמך מתאר את הארכיטקטורה ואת מצב המימוש בריפו. מה שממומש, מה שהוא Skeleton ומה שמתוכנן בלבד מסומן במפורש (סעיף 0). הוראות הרצה: [README](../README.md).
 
@@ -159,13 +161,13 @@ sequenceDiagram
 
 ### 2.2 ארגון הקוד (Clean Architecture "קלה")
 
-```
-   Api  ──►  Infrastructure
-    │            │
-    └──► Application ◄──┘
-              │
-              ▼
-           Domain        ← לא תלוי באף אחד
+```mermaid
+flowchart LR
+    Api --> Infrastructure
+    Api --> Application
+    Infrastructure --> Application
+    Application --> Domain
+    Domain["Domain<br/>no dependencies"]
 ```
 
 | פרויקט | תוכן |

@@ -43,6 +43,9 @@ services:
       ConnectionStrings__Default: "Server=sql;Database=FieldEvents;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True"
       AgentAuth__ApiKey: ${AGENT_API_KEY:?Copy .env.example to .env}
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?Copy .env.example to .env}
+      # Demo users are created in Development only. The default is a placeholder for a local run.
+      Seed__DemoPassword: ${DEMO_USERS_PASSWORD:-ChangeMe_Demo_1}
+    restart: on-failure
     volumes:
       - ./certs:/certs:ro
 
@@ -70,6 +73,34 @@ services:
     volumes:
       - ./certs:/certs:ro
       - agent-data:/data
+
+  # Demo tools. They start only when named: "docker compose run --rm <name>".
+  send:
+    profiles: ["demo"]
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    entrypoint: ["sh", "/work/scripts/send-event.sh"]
+    environment:
+      AGENT_URL: https://agent:8443
+      CA_CERT: /certs/ca.crt
+      SOURCE_SECRET: ${SOURCE_SENSOR01_SECRET:?Copy .env.example to .env}
+    volumes:
+      - ./scripts:/work/scripts:ro
+      - ./certs:/certs:ro
+
+  e2e:
+    profiles: ["demo"]
+    image: node:24-alpine
+    entrypoint: ["node", "/work/scripts/e2e.mjs"]
+    environment:
+      API_URL: https://api:8443
+      AGENT_URL: https://agent:8443
+      NODE_EXTRA_CA_CERTS: /certs/ca.crt
+      SOURCE_SECRET: ${SOURCE_SENSOR01_SECRET:?Copy .env.example to .env}
+      AGENT_API_KEY: ${AGENT_API_KEY:?Copy .env.example to .env}
+      DEMO_PASSWORD: ${DEMO_USERS_PASSWORD:-ChangeMe_Demo_1}
+    volumes:
+      - ./scripts:/work/scripts:ro
+      - ./certs:/certs:ro
 
 volumes:
   sql-data:

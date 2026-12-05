@@ -4,17 +4,17 @@
 
 ## סטטוס
 
-ה-State Machine ממומש ב-Domain עם Unit Tests. ה-Flow מקצה לקצה עדיין אינו ממומש: פעולות עסקיות ב-API מחזירות `501 Not Implemented`.
+ה-Flow בצד השרת ממומש: מקור חתום → Agent → שרת → SQL Server → SignalR. מסך הסדרן עדיין שלד.
 
 | רכיב | מצב |
 |---|---|
-| שכבות, חוזים, interfaces, מודל EF Core | קיים |
-| ניתוב התראות (`NotificationDispatcher`), Presence, אימות JWT ו-Agent API Key | קיים |
-| State Machine (מעברים, הרשאות, היסטוריה, `ChangePriority`) | ממומש ב-Domain; טרם מחובר ל-API |
-| קליטה ב-Agent, HMAC, Outbox, שמירה ב-DB | stubs |
-| התחברות ומסך סדרן | stubs |
+| קליטה ב-Agent: אימות HMAC, ולידציה, נרמול | ממומש |
+| Outbox ב-SQLite, retry עם backoff, circuit breaker, DeadLetter, health check | ממומש |
+| API: אימות Agent, idempotency, שמירה בטרנזקציה, שידור SignalR אחרי commit | ממומש |
+| State Machine (מעברים, הרשאות, היסטוריה, `ChangePriority`) | ממומש ב-Domain; הפעולות טרם מחוברות ל-API |
+| התחברות (JWT), רשימת אירועים, migrations, משתמשי דמו | ממומש בצד השרת |
+| מסכי Angular | שלד |
 | `MqttAdapter`, `FilePollingAdapter`, `WebPushNotifier`, `ClaimRequest` | stubs מתועדים |
-| Migrations | טרם נוצרו |
 
 ## מבנה
 
@@ -75,6 +75,47 @@ certutil -user -delstore Root "FieldEvents Local Dev CA"
 
 מפתח ה-CA נמחק מיד לאחר חתימת התעודות. ליצירה מחדש: מוחקים את `certs/`.
 
+## הדגמת ה-Flow
+
+אחרי `docker compose up`, בחלון נוסף:
+
+```powershell
+docker compose run --rm e2e                  # תרחיש מלא, כולל האזנה ל-SignalR כמו דפדפן של סדרן
+docker compose run --rm send                 # שליחת אירוע חתום אחד (openssl + curl)
+docker compose run --rm send A-1001          # עם externalId קבוע: שליחה חוזרת לא יוצרת כפילות
+docker compose logs -f agent api
+```
+
+**השבתת השרת:** אירועים ממתינים ב-Outbox ונמסרים כשהוא חוזר.
+
+```powershell
+docker compose stop api
+docker compose run --rm send                 # עדיין 202
+docker compose run --rm e2e health           # pending > 0
+docker compose start api                     # המסירה מתחדשת תוך כדקה
+```
+
+משתמשי דמו (Development בלבד): `dispatcher`, `tech1`, `tech2`. הסיסמה היא `DEMO_USERS_PASSWORD` מ-`.env` (ברירת מחדל: `ChangeMe_Demo_1`).
+
+### חוזה המקור
+
+`POST https://<agent>/sources/{sourceId}/events`
+
+| Header | ערך |
+|---|---|
+| `X-Timestamp` | Unix seconds, עד 5 דקות משעון ה-Agent |
+| `X-Signature` | `hex(HMAC-SHA256(secret, timestamp + "." + body))` |
+
+| שדה ב-body | הערה |
+|---|---|
+| `title` | חובה, עד 200 תווים |
+| `externalId` | מומלץ. בלעדיו המפתח נגזר מתוכן ההודעה, ו-`occurredAt` חובה |
+| `occurredAt` | ISO 8601 עם offset |
+| `priority` | `Low`, `Normal` (ברירת מחדל), `High`, `Critical`. ערך אחר נדחה |
+| `description`, `location` | רשות, עד 4000 ו-400 תווים |
+
+תשובות: `202` נשמר (טרם נמסר) · `400` הודעה לא תקינה · `401` אימות נכשל (הסיבה בלוג) · `411` / `413` אורך חסר או מעל 64KB. מקור שלא קיבל `202` אחראי לשלוח שוב.
+
 ## הרצה מקומית בלי Docker
 
 דרושים: .NET 10 SDK, Node.js (‎22.22.3+‎ או ‎24.15+‎), SQL Server או LocalDB.
@@ -85,6 +126,7 @@ dotnet dev-certs https --trust
 dotnet user-secrets set "AgentAuth:ApiKey" "<key>" --project src/FieldEvents.Api
 dotnet user-secrets set "Server:ApiKey"    "<key>" --project src/FieldEvents.Agent
 dotnet user-secrets set "SourceSecrets:sensor01" "<secret>" --project src/FieldEvents.Agent
+dotnet user-secrets set "Seed:DemoPassword" "<password>" --project src/FieldEvents.Api
 
 dotnet run --project src/FieldEvents.Api      # https://localhost:7000
 dotnet run --project src/FieldEvents.Agent    # https://localhost:7001

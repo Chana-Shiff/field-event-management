@@ -14,5 +14,6 @@
     <ProjectReference Include="..\..\src\FieldEvents.Domain\FieldEvents.Domain.csproj" />
     <ProjectReference Include="..\..\src\FieldEvents.Application\FieldEvents.Application.csproj" />
     <ProjectReference Include="..\..\src\FieldEvents.Infrastructure\FieldEvents.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\FieldEvents.Agent\FieldEvents.Agent.csproj" />
   </ItemGroup>
 </Project>

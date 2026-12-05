@@ -88,6 +88,8 @@ public sealed class OutboxProcessor(
                 Resume();
                 await DeadLetterAsync(message, $"rejected by the server ({result.Detail})", ct);
                 break;
+            case DeliveryOutcome.NotAttempted:
+                break;
             default:
                 // Still stopped. No age check here: a stopped queue never moves to DeadLetter.
                 await PauseAsync(message, result.Detail, ct);

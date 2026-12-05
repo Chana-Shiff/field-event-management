@@ -150,6 +150,10 @@ try {
   pass('a new event appears without a reload');
   await browser.screenshot('03-live-event.png');
 
+  await browser.evaluate(`document.querySelector('[data-testid=new-banner] button').click()`);
+  await browser.waitFor('highlighted row', `document.querySelector('tbody tr.unseen').getAnimations().length > 0`, 1500);
+  pass('the show button highlights the row of the new event');
+
   await docker('stop', 'api');
   apiStopped = true;
   await browser.waitFor('disconnected state', connectionIs('reconnecting'), 60_000);

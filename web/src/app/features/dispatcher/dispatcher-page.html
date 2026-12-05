@@ -32,7 +32,7 @@
           <strong><bdi>{{ unseen[0].title }}</bdi></strong>
         </span>
         <span class="actions">
-          <button type="button" (click)="scrollTo(unseen[0].id)">הצג</button>
+          <button type="button" (click)="reveal(unseen[0].id)">הצג</button>
           <button type="button" class="secondary" (click)="store.acknowledge()">סמן כנצפו</button>
         </span>
       </div>

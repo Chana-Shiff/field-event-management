@@ -34,7 +34,7 @@ export class DispatcherPage implements OnInit {
       const id = this.eventId();
       if (id && id !== this.scrolledTo && this.visible().some((event) => event.id === id)) {
         this.scrolledTo = id;
-        this.scrollTo(id);
+        this.reveal(id);
       }
     });
   }
@@ -43,7 +43,13 @@ export class DispatcherPage implements OnInit {
     this.store.start();
   }
 
-  scrollTo(id: string): void {
-    document.getElementById(`event-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  /** Scrolls to the row and flashes it: on a short list there is nothing to scroll, and the click must still show. */
+  reveal(id: string): void {
+    const row = document.getElementById(`event-${id}`);
+    row?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    row?.animate(
+      [{ backgroundColor: '#ffd23f' }, { backgroundColor: '#ffd23f', offset: 0.6 }, { backgroundColor: 'transparent' }],
+      { duration: 2000 },
+    );
   }
 }

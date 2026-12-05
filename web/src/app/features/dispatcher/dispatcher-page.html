@@ -1,0 +1,87 @@
+<div class="toolbar">
+  <h2>אירועים <span class="count">({{ activeCount() }} פעילים)</span></h2>
+
+  <div class="sync">
+    <span class="connection" [class]="store.connection()" role="status" data-testid="connection">
+      @switch (store.connection()) {
+        @case ('connected') { מחובר בזמן אמת }
+        @case ('connecting') { מתחבר… }
+        @default { החיבור החי נותק, מנסה להתחבר מחדש }
+      }
+    </span>
+    @if (store.lastSyncAt(); as syncedAt) {
+      <span class="muted">עודכן ב-{{ syncedAt | date: 'HH:mm:ss' }}</span>
+    }
+    <label><input type="checkbox" [checked]="showFinished()" (change)="showFinished.set(!showFinished())" /> הצג גם סגורים ומבוטלים</label>
+  </div>
+</div>
+
+@if (store.loadFailed()) {
+  <div class="banner error" role="alert">
+    טעינת הרשימה נכשלה. {{ store.loaded() ? 'המוצג עשוי להיות לא מעודכן.' : '' }}
+    <button type="button" class="secondary" (click)="store.refresh()">נסה שוב</button>
+  </div>
+}
+
+<div aria-live="polite">
+  @if (store.unseen(); as unseen) {
+    @if (unseen.length > 0) {
+      <div class="banner fresh" data-testid="new-banner">
+        <span>
+          {{ unseen.length === 1 ? 'אירוע חדש:' : unseen.length + ' אירועים חדשים, האחרון שהתרחש:' }}
+          <strong><bdi>{{ unseen[0].title }}</bdi></strong>
+        </span>
+        <span class="actions">
+          <button type="button" (click)="scrollTo(unseen[0].id)">הצג</button>
+          <button type="button" class="secondary" (click)="store.acknowledge()">סמן כנצפו</button>
+        </span>
+      </div>
+    }
+  }
+</div>
+
+@if (!store.loaded()) {
+  @if (!store.loadFailed()) {
+    <p class="muted">טוען אירועים…</p>
+  }
+} @else if (visible().length === 0) {
+  <p class="muted">אין אירועים להצגה.</p>
+} @else {
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>עדיפות</th>
+          <th>כותרת</th>
+          <th>מיקום</th>
+          <th>סטטוס</th>
+          <th>התרחש</th>
+          <th>נקלט בשרת</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (event of visible(); track event.id) {
+          <tr
+            [id]="'event-' + event.id"
+            [class.unseen]="store.isUnseen(event.id)"
+            [class.linked]="event.id === eventId()"
+            (click)="store.acknowledge(event.id)"
+          >
+            <td><span class="priority" [class]="event.priority">{{ priorityLabels[event.priority] }}</span></td>
+            <td>
+              <bdi>{{ event.title }}</bdi>
+              @if (store.isUnseen(event.id)) { <span class="tag">חדש</span> }
+            </td>
+            <td><bdi>{{ event.location ?? '—' }}</bdi></td>
+            <td>{{ statusLabels[event.status] }}</td>
+            <td class="time">{{ event.occurredAt | date: 'd.M.yyyy HH:mm:ss' }}</td>
+            <td class="time">
+              {{ event.receivedAt | date: 'd.M.yyyy HH:mm:ss' }}
+              @if (isLate(event)) { <span class="tag late">נקלט באיחור</span> }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

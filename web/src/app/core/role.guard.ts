@@ -5,5 +5,8 @@ import { UserRole } from './models';
 
 /** Navigation convenience only. Authorization is enforced on the server. */
 export function roleGuard(role: UserRole): CanActivateFn {
-  return () => inject(AuthService).session()?.role === role || inject(Router).parseUrl('/login');
+  return (_route, state) =>
+    inject(AuthService).session()?.role === role ||
+    // The requested screen is kept, so a notification link survives the login.
+    inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 }

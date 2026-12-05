@@ -3,6 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { LoginResponse } from './models';
 
+export const loginUrl = '/api/auth/login';
 const storageKey = 'field-events.session';
 
 @Injectable({ providedIn: 'root' })
@@ -11,7 +12,7 @@ export class AuthService {
   readonly session = signal<LoginResponse | null>(readSession());
 
   login(userName: string, password: string): Observable<LoginResponse> {
-    return this.http.post<LoginResponse>('/api/auth/login', { userName, password }).pipe(
+    return this.http.post<LoginResponse>(loginUrl, { userName, password }).pipe(
       tap((session) => {
         sessionStorage.setItem(storageKey, JSON.stringify(session));
         this.session.set(session);

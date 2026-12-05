@@ -74,9 +74,9 @@
             </td>
             <td><bdi>{{ event.location ?? '—' }}</bdi></td>
             <td>{{ statusLabels[event.status] }}</td>
-            <td class="time">{{ event.occurredAt | date: 'd.M.yyyy HH:mm:ss' }}</td>
+            <td class="time"><bdi dir="ltr">{{ event.occurredAt | date: 'd.M.yyyy HH:mm:ss' }}</bdi></td>
             <td class="time">
-              {{ event.receivedAt | date: 'd.M.yyyy HH:mm:ss' }}
+              <bdi dir="ltr">{{ event.receivedAt | date: 'd.M.yyyy HH:mm:ss' }}</bdi>
               @if (isLate(event)) { <span class="tag late">נקלט באיחור</span> }
             </td>
           </tr>

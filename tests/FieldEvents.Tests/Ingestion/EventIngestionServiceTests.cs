@@ -13,9 +13,9 @@ namespace FieldEvents.Tests.Ingestion;
 public class EventIngestionServiceTests
 {
     private readonly Store _store = new();
-    private readonly Notifications _notifications;
+    private readonly RecordingDispatcher _notifications;
 
-    public EventIngestionServiceTests() => _notifications = new Notifications(_store);
+    public EventIngestionServiceTests() => _notifications = new RecordingDispatcher(_store);
 
     private static IncomingEventDto Incoming(string key = "sensor-01:1", string title = "Pump failure",
         string? priority = "High") =>
@@ -168,7 +168,7 @@ public class EventIngestionServiceTests
         }
     }
 
-    private sealed class Notifications(Store store) : INotificationDispatcher
+    private sealed class RecordingDispatcher(Store store) : INotificationDispatcher
     {
         public List<(NotificationRecipients Recipients, NotificationMessage Message, int SavedAtThatMoment)> Sent { get; }
             = [];

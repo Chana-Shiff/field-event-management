@@ -32,9 +32,9 @@
 
 | רמה | מה כלול |
 |---|---|
-| **ממומש E2E ונבדק** | מקור חיצוני (סקריפט עם HMAC) → Agent (`HttpWebhookAdapter`, Outbox, retry) → API (אימות Agent, idempotency) → SQL Server → SignalR → מסך סדרן עם התחברות ורשימה חיה |
-| **ממומש ונבדק ב-Unit Tests** | State Machine עם כל המעברים, ההרשאות וההיסטוריה; כללי ה-Outbox (retry, עצירת תור, DeadLetter) |
-| **Skeleton** (מבנה, interfaces, stubs; ה-API מחזיר `501`) | `MqttAdapter`, `FilePollingAdapter`; `ClaimRequest` ורשימת אירועים פנויים; הקצאה, העברה, סגירה, ביטול ושינוי עדיפות דרך ה-API והמסך; פרטי אירוע ותצוגת היסטוריה; מסך טכנאי; הערות; לוח סטטוס טכנאים; התראה לטכנאי; `WebPushNotifier` ו-`PushSubscriptions` |
+| **מומש ונבדק E2E** | מקור חיצוני חתום ב-HMAC ← Agent: אימות, Outbox ו-retry ← שרת: אימות ה-Agent ו-idempotency ← SQL Server ← SignalR ← מסך הסדרן, עם התחברות ורשימה חיה |
+| **מומש ונבדק ב-Unit Tests** | State Machine עם כל המעברים, ההרשאות וההיסטוריה; כללי ה-Outbox, כולל retry, עצירת תור ו-DeadLetter |
+| **שלד (Skeleton)** | מבנה, interfaces ו-stubs; ה-API מחזיר `501`. כולל: `MqttAdapter`, `FilePollingAdapter`; `ClaimRequest` ורשימת אירועים פנויים; הקצאה, העברה, סגירה, ביטול ושינוי עדיפות דרך ה-API והמסך; פרטי אירוע ותצוגת היסטוריה; מסך טכנאי; הערות; לוח סטטוס טכנאים; התראה לטכנאי; `WebPushNotifier` ו-`PushSubscriptions` |
 | **תכנון בלבד** | Service Worker ומסירת Web Push; rate limiting; Offline (בונוס); סקייל-אאוט; פריסת Edge; שדרוגי פרודקשן |
 
 לוגיקת המעברים (למשל `Assign` ו-`Reassign`) ו-`ChangePriority` ממומשות ונבדקות ב-Domain. מה שנשאר Skeleton הוא ה-use case שמסביבן: API, מסך והתראה.
@@ -127,13 +127,7 @@ sequenceDiagram
 ```
 
 ### 1.3 גבולות אמון
-המקור מאומת ב-Agent (HMAC + timestamp); ה-Agent מאומת בשרת (API key ייעודי, policy `AgentOnly`); המשתמש מאומת בשרת (JWT, Policies ובדיקת בעלות); השרת מאומת ב-Push Service (VAPID, מתוכנן). פירוט בסעיף 6.
-
----|---|---|
-| מקור → Agent | Agent מאמת את המקור | זיהוי מקור + HMAC + timestamp |
-| Agent → Server | Server מאמת את ה-Agent | API Key ייעודי (`X-Agent-Api-Key`), policy `AgentOnly` |
-| Browser → Server | Server מאמת את המשתמש | JWT + Policies + בדיקת בעלות |
-| Server → Push Service | Push Service מאמת את השרת | VAPID (מתוכנן) |
+המקור מאומת ב-Agent באמצעות HMAC ו-timestamp. ה-Agent מאומת בשרת באמצעות API key ייעודי ו-policy בשם `AgentOnly`. המשתמש מאומת בשרת באמצעות JWT, ‏Policies ובדיקת בעלות. השרת מאומת ב-Push Service באמצעות VAPID, בתכנון. פירוט בסעיף 6.
 
 ---
 
@@ -342,7 +336,7 @@ flowchart TD
 | חלופה | יתרונות | למה נדחתה | מתי הייתה נכונה |
 |---|---|---|---|
 | **Python** (FastAPI + asyncio, `tenacity`, SQLite) | פיתוח מהיר; אקוסיסטם IoT עשיר (Modbus, OPC-UA); קל ל-Edge | שני toolchains ופיצול ידע; DTO כפול שסטייה בו מתגלה רק בריצה; עמידות מורכבת מכמה ספריות | Agent על חומרת Edge, או צוות IoT נפרד |
-| **פלטפורמת אינטגרציה** (Node-RED / NiFi / Fluent Bit) – Buy vs Build | אפס קוד קליטה; מחברים מוכנים; מקור חדש בלי deploy | HMAC, idempotency ו-Outbox בסמנטיקה מדויקת דורשים custom; קשה לבדוק ולנהל ב-Git; רכיב תפעולי כבד | עשרות סוגי מקורות וצוות אינטגרציה ייעודי |
+| **פלטפורמת אינטגרציה** – Buy vs Build. למשל Node-RED, ‏NiFi או Fluent Bit | אפס קוד קליטה; מחברים מוכנים; מקור חדש בלי deploy | HMAC, idempotency ו-Outbox בסמנטיקה מדויקת דורשים custom; קשה לבדוק ולנהל ב-Git; רכיב תפעולי כבד | עשרות סוגי מקורות וצוות אינטגרציה ייעודי |
 
 **חסרונות .NET שאנו מקבלים במודע:** יותר "טקס" מסקריפט; אקוסיסטם תעשייתי מצומצם יותר (MQTT מכוסה היטב); image כבד יותר.
 
@@ -351,7 +345,7 @@ flowchart TD
 | חלופה | יתרונות | למה נדחתה | מתי הייתה נכונה |
 |---|---|---|---|
 | **קליטה בתוך ה-Backend** | deploy אחד; בלי אימות service-to-service | נפילת השרת = אין קליטה; משטח תקיפה גדול יותר; אי אפשר לפרוס קרוב למקורות | MVP עם מקורות אמינים שמבצעים retry |
-| **Serverless** (Functions / Lambda + תור) | סקיילינג אוטומטי; עמידות דרך התור | נעילת ספק; לא ידוע שהארגון בענן; לא רץ ב-`docker compose up`; cold start | ארגון cloud-native עם תנועה מתפרצת |
+| **Serverless** – Functions או Lambda, עם תור | סקיילינג אוטומטי; עמידות דרך התור | נעילת ספק; לא ידוע שהארגון בענן; לא רץ ב-`docker compose up`; cold start | ארגון cloud-native עם תנועה מתפרצת |
 
 **Edge:** Agent נפרד אפשר לפרוס קרוב למקורות (באתר או על gateway): הוא ממשיך לאגור כשהקישור לשרת נופל, והחיישנים אינם נחשפים לאינטרנט. בהגשה הוא רץ כקונטיינר לצד השרת.
 

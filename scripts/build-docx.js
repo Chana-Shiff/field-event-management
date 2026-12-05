@@ -20,10 +20,26 @@ const TBL = 19;
 // --- bidi: split text into Hebrew (rtl) and Latin (ltr) runs ---------------
 const isH = (c) => /[֐-׿]/.test(c);
 const isL = (c) => /[A-Za-z0-9À-ɏ]/.test(c);
-const isSep = (c) => c === '\u00B7'; // list separator: always follows the paragraph (RTL)
+const isSep = (c) => c === '\u00B7' || c === '\u2190'; // list separator: always follows the paragraph (RTL)
 function bidiSplit(text) {
   const cls = [...text].map((c) => (isH(c) ? 'H' : isL(c) ? 'L' : 'N'));
   const chars = [...text];
+  // bracket pairs: Hebrew inside or before -> RTL; Latin inside after Latin -> LTR (like UBA rule N0)
+  const OPEN = '([{', CLOSE = ')]}', stack = [];
+  for (let i = 0; i < chars.length; i++) {
+    const o = OPEN.indexOf(chars[i]), c = CLOSE.indexOf(chars[i]);
+    if (o >= 0) stack.push([i, o]);
+    else if (c >= 0) {
+      let k = stack.length - 1; while (k >= 0 && stack[k][1] !== c) k--;
+      if (k < 0) continue;
+      const [oi] = stack[k]; stack.length = k;
+      const inner = cls.slice(oi + 1, i);
+      let prev = null; for (let p = oi - 1; p >= 0; p--) if (cls[p] === 'H' || cls[p] === 'L') { prev = cls[p]; break; }
+      let next = null; for (let p = i + 1; p < cls.length; p++) if (cls[p] === 'H' || cls[p] === 'L') { next = cls[p]; break; }
+      const v = inner.includes('H') ? 'H' : inner.includes('L') && (prev === 'L' || (prev === null && next === 'L')) ? 'L' : 'H';
+      cls[oi] = cls[i] = v;
+    }
+  }
   // neutrals between two L's become L; all other neutrals follow the paragraph (H)
   for (let i = 0; i < cls.length; i++) {
     if (cls[i] !== 'N') continue;

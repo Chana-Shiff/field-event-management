@@ -5,7 +5,7 @@
 #   From a shell:      ./scripts/send-event.sh [externalId]
 #
 # externalId "-" sends without an external id. Optional variables:
-# AGENT_URL, SOURCE_ID, SOURCE_SECRET, CA_CERT, TITLE, PRIORITY, OCCURRED_AT.
+# AGENT_URL, SOURCE_ID, SOURCE_SECRET, CA_CERT, TITLE, LOCATION, PRIORITY, OCCURRED_AT.
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -24,10 +24,11 @@ fi
 EXTERNAL_ID=${1:-demo-$(date +%s)}
 TITLE=${TITLE:-Pump failure}
 PRIORITY=${PRIORITY:-High}
+LOCATION=${LOCATION:-Site 4}
 OCCURRED_AT=${OCCURRED_AT:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}
 
 # Values are inserted as they are: keep quotes and backslashes out of them.
-FIELDS="\"title\":\"$TITLE\",\"description\":\"Pressure drop\",\"location\":\"Site 4\",\"priority\":\"$PRIORITY\",\"occurredAt\":\"$OCCURRED_AT\""
+FIELDS="\"title\":\"$TITLE\",\"description\":\"Pressure drop\",\"location\":\"$LOCATION\",\"priority\":\"$PRIORITY\",\"occurredAt\":\"$OCCURRED_AT\""
 if [ "$EXTERNAL_ID" = "-" ]; then
   BODY="{$FIELDS}"
 else

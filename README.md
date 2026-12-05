@@ -2,7 +2,7 @@
 
 מערכת לניהול אירועי שטח: מקור חיצוני → Agent → שרת מרכזי → SQL Server → סדרן/טכנאי בזמן אמת.
 
-**מסמך הארכיטקטורה:** [docs/architecture.md](docs/architecture.md) – תרשימים, רכיבים, ה-Agent, State Machine, מודל נתונים, אבטחה, התנהגות בכשל, trade-offs, בונוס Offline, וסעיף [שימוש בכלי AI](docs/architecture.md#10-שימוש-בכלי-ai). פריטים פתוחים מרוכזים ב[סעיף 8.5](docs/architecture.md#85-ידוע-ופתוח).
+**מסמך הארכיטקטורה:** [docs/architecture.docx](docs/architecture.docx) (Word, להורדה). אותו תוכן לקריאה בדפדפן: [docs/architecture.md](docs/architecture.md). המסמך כולל תרשימים, רכיבים, ה-Agent, State Machine, מודל נתונים, אבטחה, התנהגות בכשל, trade-offs, בונוס Offline, וסעיף [שימוש בכלי AI](docs/architecture.md#10-שימוש-בכלי-ai). פריטים פתוחים מרוכזים ב[סעיף 8.5](docs/architecture.md#85-ידוע-ופתוח).
 
 ## סטטוס
 

@@ -2,6 +2,8 @@
 
 מערכת לניהול אירועי שטח: מקור חיצוני → Agent → שרת מרכזי → SQL Server → סדרן/טכנאי בזמן אמת.
 
+**מסמך הארכיטקטורה:** [docs/architecture.md](docs/architecture.md) – תרשימים, רכיבים, ה-Agent, State Machine, מודל נתונים, אבטחה, התנהגות בכשל, trade-offs, בונוס Offline, וסעיף [שימוש בכלי AI](docs/architecture.md#10-שימוש-בכלי-ai). פריטים פתוחים מרוכזים ב[סעיף 8.5](docs/architecture.md#85-ידוע-ופתוח).
+
 ## סטטוס
 
 ה-Flow ממומש מקצה לקצה: מקור חתום → Agent → שרת → SQL Server → SignalR → מסך הסדרן.
@@ -16,6 +18,7 @@
 | מסך התחברות ומסך סדרן עם רשימה חיה (Angular) | ממומש |
 | מסך טכנאי; הקצאה וסטטוס טכנאים במסך הסדרן | שלד |
 | `MqttAdapter`, `FilePollingAdapter`, `WebPushNotifier`, `ClaimRequest` | stubs מתועדים |
+| Web Push לסדרן כשהדפדפן סגור | מתוכנן ומחובר עד ה-stub; הנימוק במסמך, סעיף 8.1 |
 
 ## מבנה
 
@@ -62,6 +65,8 @@ scripts/                      תעודות מקומיות, שליחת אירוע
 copy .env.example .env
 docker compose up --build
 ```
+
+אחרי עדכון קוד (למשל `git pull`) יש להריץ שוב עם `--build`. בלעדיו עולה ה-image הקודם.
 
 - Api וממשק: https://localhost:7000 (בדיקת תקינות: `/health`)
 - Agent: https://localhost:7001 (`/health`)

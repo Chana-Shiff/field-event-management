@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FieldEvents.Infrastructure.Persistence;
 
-/// <summary>Data model of ADR-08. The first migration is added in step 5.</summary>
+/// <summary>Data model of ADR-08.</summary>
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();

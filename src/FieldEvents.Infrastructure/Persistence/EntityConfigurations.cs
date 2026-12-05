@@ -1,3 +1,4 @@
+using FieldEvents.Contracts;
 using FieldEvents.Domain.Events;
 using FieldEvents.Domain.Users;
 using Microsoft.EntityFrameworkCore;
@@ -24,11 +25,14 @@ internal sealed class EventConfiguration : IEntityTypeConfiguration<Event>
     {
         b.HasKey(x => x.Id);
         b.Property(x => x.Id).ValueGeneratedNever();
-        b.Property(x => x.IngestionKey).HasMaxLength(256).IsRequired();
-        b.Property(x => x.SourceId).HasMaxLength(64).IsRequired();
-        b.Property(x => x.Title).HasMaxLength(200).IsRequired();
-        b.Property(x => x.Description).HasMaxLength(4000);
-        b.Property(x => x.LocationText).HasMaxLength(400);
+        // Binary collation: under the default case-insensitive one, two external ids that differ only in
+        // case would count as duplicates, and the second event would be silently dropped.
+        b.Property(x => x.IngestionKey).HasMaxLength(IngestionLimits.IngestionKeyMaxLength).IsRequired()
+            .UseCollation("Latin1_General_100_BIN2");
+        b.Property(x => x.SourceId).HasMaxLength(IngestionLimits.SourceIdMaxLength).IsRequired();
+        b.Property(x => x.Title).HasMaxLength(IngestionLimits.TitleMaxLength).IsRequired();
+        b.Property(x => x.Description).HasMaxLength(IngestionLimits.DescriptionMaxLength);
+        b.Property(x => x.LocationText).HasMaxLength(IngestionLimits.LocationMaxLength);
         b.Property(x => x.Latitude).HasPrecision(9, 6);
         b.Property(x => x.Longitude).HasPrecision(9, 6);
         b.Property(x => x.RowVersion).IsRowVersion();

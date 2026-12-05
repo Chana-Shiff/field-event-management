@@ -1,14 +1,26 @@
+using Microsoft.Extensions.Options;
+
 namespace FieldEvents.Agent.Outbox;
 
-/// <summary>
-/// Background delivery loop. Step 5: read due rows, send, mark delivered; retry with exponential backoff
-/// and jitter behind a circuit breaker; move permanent failures to DeadLetter.
-/// </summary>
-public sealed class OutboxDispatcher(ILogger<OutboxDispatcher> logger) : BackgroundService
+/// <summary>The background loop. The rules live in <see cref="OutboxProcessor"/>, which is tested without it.</summary>
+public sealed class OutboxDispatcher(
+    OutboxProcessor processor, IOptions<OutboxOptions> options, ILogger<OutboxDispatcher> logger)
+    : BackgroundService
 {
-    protected override Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        logger.LogWarning("Outbox dispatcher is a skeleton: nothing is delivered yet.");
-        return Task.CompletedTask;
+        using var timer = new PeriodicTimer(options.Value.PollInterval);
+        do
+        {
+            try
+            {
+                await processor.RunOnceAsync(stoppingToken);
+            }
+            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+            {
+                logger.LogError(ex, "The Outbox delivery cycle failed.");
+            }
+        }
+        while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 }

@@ -15,8 +15,13 @@ public static class HttpIngestionEndpoint
     private static async Task<IResult> HandleAsync(
         string sourceId, HttpRequest request, IIngestionPipeline pipeline, CancellationToken ct)
     {
-        // Messages are small; reject anything large before buffering it.
-        if (request.ContentLength is null or > MaxBodyBytes)
+        // Messages are small; reject anything large, or of unknown length, before buffering it.
+        if (request.ContentLength is null)
+        {
+            return Results.StatusCode(StatusCodes.Status411LengthRequired);
+        }
+
+        if (request.ContentLength > MaxBodyBytes)
         {
             return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
         }
@@ -28,12 +33,15 @@ public static class HttpIngestionEndpoint
 
         try
         {
-            var outcome = await pipeline.ProcessAsync(sourceId, new SourceMessage(headers, buffer.ToArray()), ct);
+            var outcome = await pipeline.ProcessAsync(
+                HttpWebhookAdapter.Type, sourceId, new SourceMessage(headers, buffer.ToArray()), ct);
             return outcome.Status switch
             {
+                // 202: stored durably, not yet delivered.
                 IngestionStatus.Accepted => Results.Accepted(),
                 IngestionStatus.Unauthorized => Results.Unauthorized(),
-                _ => Results.BadRequest(new { errors = outcome.Errors })
+                IngestionStatus.Invalid => Results.BadRequest(new { errors = outcome.Errors }),
+                _ => Results.StatusCode(StatusCodes.Status500InternalServerError)
             };
         }
         catch (NotImplementedException)

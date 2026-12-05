@@ -136,7 +136,7 @@ for (const t of marked.lexer(fs.readFileSync(SRC, 'utf8'))) {
       if (t.lang === 'mermaid') {
         const f = path.join(DIA, `d${dia++}.png`);
         const { w, h } = sizeOf(f);
-        const maxW = 620, maxH = 820;
+        const maxW = 540, maxH = 360;
         const s = Math.min(maxW / (w / 2), maxH / (h / 2), 1);
         out.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120, after: 160 },
           children: [new ImageRun({ type: 'png', data: fs.readFileSync(f), transformation: { width: Math.round(w / 2 * s), height: Math.round(h / 2 * s) } })] }));

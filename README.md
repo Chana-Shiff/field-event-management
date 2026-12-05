@@ -4,7 +4,7 @@
 
 ## סטטוס
 
-ה-Flow בצד השרת ממומש: מקור חתום → Agent → שרת → SQL Server → SignalR. מסך הסדרן עדיין שלד.
+ה-Flow ממומש מקצה לקצה: מקור חתום → Agent → שרת → SQL Server → SignalR → מסך הסדרן.
 
 | רכיב | מצב |
 |---|---|
@@ -12,8 +12,9 @@
 | Outbox ב-SQLite, retry עם backoff, circuit breaker, DeadLetter, health check | ממומש |
 | API: אימות Agent, idempotency, שמירה בטרנזקציה, שידור SignalR אחרי commit | ממומש |
 | State Machine (מעברים, הרשאות, היסטוריה, `ChangePriority`) | ממומש ב-Domain; הפעולות טרם מחוברות ל-API |
-| התחברות (JWT), רשימת אירועים, migrations, משתמשי דמו | ממומש בצד השרת |
-| מסכי Angular | שלד |
+| התחברות (JWT), רשימת אירועים, migrations, משתמשי דמו | ממומש |
+| מסך התחברות ומסך סדרן עם רשימה חיה (Angular) | ממומש |
+| מסך טכנאי; הקצאה וסטטוס טכנאים במסך הסדרן | שלד |
 | `MqttAdapter`, `FilePollingAdapter`, `WebPushNotifier`, `ClaimRequest` | stubs מתועדים |
 
 ## מבנה
@@ -29,7 +30,7 @@ src/
 tests/FieldEvents.Tests       Unit Tests
 web/                          Angular
 docker/, docker-compose.yml   הרצה בקונטיינרים
-scripts/                      תעודות מקומיות ובדיקת build
+scripts/                      תעודות מקומיות, שליחת אירוע ובדיקות E2E
 ```
 
 כלל התלויות: `Api → Infrastructure → Application → Domain`.
@@ -96,6 +97,23 @@ docker compose start api                     # המסירה מתחדשת תוך 
 ```
 
 משתמשי דמו (Development בלבד): `dispatcher`, `tech1`, `tech2`. הסיסמה היא `DEMO_USERS_PASSWORD` מ-`.env` (ברירת מחדל: `ChangeMe_Demo_1`).
+
+## מסך הסדרן
+
+נכנסים ל-https://localhost:7000 כ-`dispatcher`, ושולחים אירוע (`docker compose run --rm send`). הוא מופיע בלי רענון.
+
+- הרשימה נטענת מה-API בלבד; התראת SignalR רק מבקשת לטעון אותה מחדש.
+- מיון לפי זמן ההתרחשות. אירוע שנקלט באיחור (למשל אחרי השבתה) מסומן, וכל אירוע שנוסף מודגש עד שהסדרן מאשר.
+- כשהחיבור החי מנותק המסך אומר זאת, טוען כל 15 שניות, ומתחבר מחדש לבד.
+- ה-token תקף 60 דקות ואין חידוש אוטומטי: כשהשרת דוחה אותו חוזרים למסך ההתחברות.
+
+![התחברות](docs/screenshots/01-login.png)
+![רשימת האירועים](docs/screenshots/02-dispatcher.png)
+![אירוע חדש בזמן אמת](docs/screenshots/03-live-event.png)
+![השרת אינו זמין](docs/screenshots/04-server-down.png)
+![התאוששות](docs/screenshots/05-recovered.png)
+
+הצילומים נוצרים מהמערכת הרצה: `node scripts/screenshots.mjs` (Node 22+ ו-Edge או Chrome). הסקריפט שולח אירועי דמו ועוצר ומפעיל את ה-Api.
 
 ### חוזה המקור
 

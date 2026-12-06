@@ -2,7 +2,7 @@
 
 מערכת לניהול אירועי שטח: מקור חיצוני → Agent → שרת מרכזי → SQL Server → סדרן/טכנאי בזמן אמת.
 
-**מסמך הארכיטקטורה:** [docs/architecture.docx](docs/architecture.docx) (Word, להורדה). אותו תוכן לקריאה בדפדפן: [docs/architecture.md](docs/architecture.md). המסמך כולל תרשימים, רכיבים, ה-Agent, State Machine, מודל נתונים, אבטחה, התנהגות בכשל, trade-offs, בונוס Offline, וסעיף [שימוש בכלי AI](docs/architecture.md#10-שימוש-בכלי-ai). פריטים פתוחים מרוכזים ב[נספח ט'](docs/architecture.md#ט-ידוע-ופתוח).
+**מסמך הארכיטקטורה:** [docs/architecture.docx](docs/architecture.docx) (Word, להורדה). אותו תוכן לקריאה בדפדפן: [docs/architecture.md](docs/architecture.md). המסמך כולל תרשימים, רכיבים, ה-Agent, State Machine, מודל נתונים, אבטחה, התנהגות בכשל, trade-offs, בונוס Offline, וסעיף [שימוש בכלי AI](docs/architecture.md#10-שימוש-בכלי-ai). פריטים פתוחים מרוכזים ב[נספח ה'](docs/architecture.md#ה-ידוע-ופתוח).
 
 ## סטטוס
 
@@ -18,7 +18,7 @@
 | מסך התחברות ומסך סדרן עם רשימה חיה (Angular) | ממומש |
 | מסך טכנאי; הקצאה וסטטוס טכנאים במסך הסדרן | שלד |
 | `MqttAdapter`, `FilePollingAdapter`, `WebPushNotifier`, `ClaimRequest` | stubs מתועדים |
-| Web Push לסדרן כשהדפדפן סגור | מתוכנן ומחובר עד ה-stub; הנימוק במסמך, סעיף 8.1 |
+| Web Push לסדרן כשהדפדפן סגור | מתוכנן ומחובר עד ה-stub; הנימוק במסמך, סעיף 2.5 |
 
 ## מבנה
 

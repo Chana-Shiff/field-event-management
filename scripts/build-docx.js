@@ -1,3 +1,7 @@
+// WARNING: do not run this on the current documents. Since 6.12.2026 docs/architecture.docx is the submitted
+// document and is edited directly in Word, including diagrams that were fixed there by hand. Running this
+// script would overwrite those edits. Kept for reference only.
+//
 // Builds docs/architecture.docx from docs/architecture.md (right-to-left, Mermaid as PNG).
 // Needs: npm packages docx and marked. Diagrams first: each ```mermaid block k saved as <dia>/dk.mmd and rendered with
 // mermaid-cli to <dia>/dk.png. The build fails if a .mmd differs from the block at that position.
